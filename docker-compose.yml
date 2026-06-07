@@ -1,0 +1,13 @@
+services:
+  correrios:
+    build: .
+    container_name: correrios-dev
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - .:/app
+      - ./media:/app/media
+    ports:
+      - "8005:8000"
+    environment:
+      - DJANGO_DEBUG=1
+    restart: unless-stopped

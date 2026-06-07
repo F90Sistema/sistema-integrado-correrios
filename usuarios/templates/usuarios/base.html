@@ -1,0 +1,139 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sistema Escolar{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        body {
+            background: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        .navbar-custom {
+            background: #0056b3;
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 60px;
+            z-index: 1000;
+        }
+        .navbar-custom a {
+            color: white;
+            text-decoration: none;
+            margin-left: 15px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            height: calc(100vh - 60px);
+            position: fixed;
+            top: 60px;
+            left: 0;
+            background: #007bff;
+            color: white;
+            padding-top: 20px;
+            overflow-y: auto;
+        }
+        .sidebar a {
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            color: white;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .sidebar a:hover {
+            background: #0056b3;
+        }
+        .sidebar a i {
+            margin-right: 10px;
+        }
+
+        /* Conteúdo principal */
+        .content {
+            margin-left: 250px;
+            margin-top: 60px;
+            padding: 20px;
+            flex: 1;
+        }
+
+        /* Footer */
+        .footer {
+            background: #0056b3;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            position: fixed;
+            width: 100%;
+            bottom: 0;
+        }
+
+        /* Foto de perfil */
+        .profile-pic {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <div class="navbar-custom">
+        <span><i class="fa-solid fa-user"></i> Bem-vindo(a), {{ user.get_full_name|default:user.username }}</span>
+        <div>
+            <a href="{% url 'dashboard' %}"><i class="fa-solid fa-house"></i> Início</a>
+            <a href="{% url 'logout' %}" class="text-danger"><i class="fa-solid fa-right-from-bracket"></i> Sair</a>
+        </div>
+    </div>
+
+    <!-- Sidebar (Menu lateral) -->
+    <div class="sidebar">
+        <div class="text-center mb-3">
+            {% if user.foto %}
+                <img src="{{ user.foto.url }}" alt="Foto do Usuário" class="profile-pic">
+            {% else %}
+                <i class="fa-solid fa-circle-user fa-4x"></i>
+            {% endif %}
+            <h5>{{ user.get_full_name|default:user.username }}</h5>
+        </div>
+        <a href="{% url 'painel_solicitacoes' %}"><i class="fa-solid fa-clipboard-list"></i> Painel de Solicitações</a>
+        <a href="{% url 'pagina_agendamento' %}"><i class="fa-solid fa-calendar-days"></i> Agendamento de Prova Final</a>
+        <a href="{% url 'solicitar_certificado' %}"><i class="fa-solid fa-certificate"></i> Solicitar Certificado</a>
+        <a href="{% url 'solicitar_outras' %}"><i class="fa-solid fa-file-signature"></i> Outras (Declarçaão/Requerimento) </a>
+    </div>
+
+    <!-- Conteúdo principal -->
+    <div class="content">
+        {% block content %}{% endblock %}
+    </div>
+<br><br>
+    <!-- Footer -->
+    <div class="footer">
+        &copy; 2025 Sistema Escolar | Todos os direitos reservados.
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+</body>
+</html>

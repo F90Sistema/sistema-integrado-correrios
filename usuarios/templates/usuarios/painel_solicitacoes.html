@@ -1,0 +1,199 @@
+{% extends "usuarios/base.html" %}
+{% load static %}
+{% block title %}Painel de Solicitações{% endblock %}
+{% block content %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Solicitações</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+</head>
+<body class="bg-light">
+
+
+    <div class="container mt-5">
+        <div class="text-center">
+            <h2><i class="fas fa-clipboard-list"></i> Painel de Solicitações</h2>
+        </div>
+
+        {% if messages %}
+            <div class="alert alert-info text-center">
+                {% for message in messages %}
+                    {{ message }}
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="card p-4 shadow-lg border-0 rounded-3">
+            <div class="d-flex align-items-center">
+                <div class="me-3">
+                    <i class="fas fa-user-circle fa-5x text-secondary"></i>
+                </div>
+                <div>
+                    <h4 class="mb-0">{{ user.username }}</h4>
+                    <p class="text-muted mb-0"><i class="fas fa-envelope"></i> {{ user.email }}</p>
+                    <p class="text-muted"><i class="fas fa-graduation-cap"></i> {{ user.get_curso_display }}</p>
+                </div>
+            </div>
+        </div>
+
+       
+
+        {% if solicitacoes or certificados %}
+            <h3 class="mt-5"><i class="fas fa-history"></i> Minhas Solicitações</h3>
+            <div class="card p-4 shadow-lg border-0 rounded-3">
+                <div class="table-responsive">
+                    <table class="table table-bordered mt-3">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Data</th>
+                                <th>Status</th>
+                                <th>Mensagem do Admin</th>
+                                <th>Valor do Envio</th>
+                                <th>Chave Pix</th>
+                                <th>Tipo de Envio</th>
+                                <th>Código de Rastreio</th>
+                                <th>Comprovante</th>
+                                <th>Documento do Admin</th>
+                                <th>Enviar Comprovante</th>
+                                <th>Tempo Estimado de Chegada</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for solicitacao in solicitacoes %}
+                            <tr>
+                                <td>{{ solicitacao.get_tipo_display }}</td>
+                                <td>{{ solicitacao.data_solicitacao|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    {% if solicitacao.status == "pendente" %}
+                                        <span class="badge bg-warning text-dark">Pendente</span>
+                                    {% elif solicitacao.status == "em_andamento" %}
+                                        <span class="badge bg-primary">Em Andamento</span>
+                                    {% elif solicitacao.status == "concluido" %}
+                                        <span class="badge bg-success">Concluído</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ solicitacao.mensagem_admin|default:"-" }}</td>
+                                <td>R$ {{ solicitacao.valor_envio|default:"-" }}</td>
+                                <td>{{ solicitacao.chave_pix|default:"-" }}</td>
+                                <td>{{ solicitacao.tipo_envio|default:"-" }}</td>
+                                <td>{{ solicitacao.codigo_rastreio|default:"-" }}</td>
+                                <td>
+                                    {% if solicitacao.comprovante_pagamento %}
+                                        <a href="{{ solicitacao.comprovante_pagamento.url }}" target="_blank" class="btn btn-sm btn-info">Ver</a>
+                                    {% else %}
+                                        <span class="text-muted">Não anexado</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if solicitacao.documento_admin %}
+                                        <a href="{{ solicitacao.documento_admin.url }}" target="_blank" class="btn btn-sm btn-warning">Baixar</a>
+                                    {% else %}
+                                        <span class="text-muted">Não enviado</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <form method="POST" enctype="multipart/form-data" action="{% url 'enviar_comprovante' solicitacao.id %}">
+                                        {% csrf_token %}
+                                        <input type="file" name="comprovante" class="form-control form-control-sm mb-2" required>
+                                        <button type="submit" class="btn btn-sm btn-success">Enviar</button>
+                                    </form>
+                                </td>
+                                <td>
+                                    {% if solicitacao.tempo_entrega %}
+                                        <span>{{ solicitacao.tempo_entrega }}</span>
+                                    {% else %}
+                                        <span class="text-muted">Não informado</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <h3 class="mt-5"><i class="fas fa-certificate"></i> Meus Certificados</h3>
+            <div class="card p-4 shadow-lg border-0 rounded-3">
+                <div class="table-responsive">
+                    <table class="table table-bordered mt-3">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Nome</th>
+                                <th>Data</th>
+                                <th>Status</th>
+                                <th>Mensagem do Admin</th>
+                                <th>Valor do Envio</th>
+                                <th>Tipo de Envio</th>
+                                <th>Código de Rastreio</th>
+                                <th>Documento do Admin</th>
+                                <th>Comprovante</th>
+                                <th>Enviar Comprovante</th>
+                                <th>Tempo Estimado de Chegada</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for certificado in certificados %}
+                            <tr>
+                                <td>{{ certificado.nome }}</td>
+                                <td>{{ certificado.data_solicitacao|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    {% if certificado.status == "pendente" %}
+                                        <span class="badge bg-warning text-dark">Pendente</span>
+                                    {% elif certificado.status == "em_andamento" %}
+                                        <span class="badge bg-primary">Em Andamento</span>
+                                    {% elif certificado.status == "concluido" %}
+                                        <span class="badge bg-success">Concluído</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ certificado.mensagem_admin|default:"-" }}</td>
+                                <td>R$ {{ certificado.valor_envio|default:"-" }}</td>
+                                <td>{{ certificado.tipo_envio|default:"-" }}</td>
+                                <td>{{ certificado.codigo_rastreio|default:"-" }}</td>
+                                <td>
+                                    {% if certificado.documento_admin %}
+                                        <a href="{{ certificado.documento_admin.url }}" target="_blank" class="btn btn-sm btn-warning">Baixar</a>
+                                    {% else %}
+                                        <span class="text-muted">Não enviado</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if certificado.comprovante_pagamento %}
+                                        <a href="{{ certificado.comprovante_pagamento.url }}" target="_blank" class="btn btn-sm btn-info">Ver</a>
+                                    {% else %}
+                                        <span class="text-muted">Não anexado</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <form method="POST" enctype="multipart/form-data" action="{% url 'enviar_comprovante' certificado.id %}">
+                                        {% csrf_token %}
+                                        <input type="file" name="comprovante" class="form-control form-control-sm mb-2" required>
+                                        <button type="submit" class="btn btn-sm btn-success">Enviar</button>
+                                    </form>
+                                </td>
+                                <td>
+                                    {% if certificado.tempo_entrega %}
+                                        <span>{{ certificado.tempo_entrega }}</span>
+                                    {% else %}
+                                        <span class="text-muted">Não informado</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+{% endblock %}
